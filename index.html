@@ -22,10 +22,38 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 </helmet>
 <div style="font-family: Mulish, system-ui, sans-serif; font-size: 17px; line-height: 1.55; font-variant-numeric: lining-nums; color: #F6F0E3; background: #0A1712; overflow-x: clip">
 
-<section style="position: relative; overflow: hidden; min-height: {{ heroH }}; display: flex; flex-direction: column; background: #22384F">
-<sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}"><img src="hero2.webp" alt="Concept view of twelve lit towers around a garden at sunset" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; animation: s150drift 14s ease-out both"></sc-if>
-<sc-if value="{{ narrow }}" hint-placeholder-val="{{ false }}"><img src="heroP.webp" alt="Concept view of lit towers around a garden at sunset" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%"></sc-if>
-<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7,18,26,0.78) 0%, rgba(7,18,26,0.38) 34%, rgba(7,18,26,0) 55%, rgba(10,23,18,0.55) 82%, #0A1712 100%)"></div>
+<style>
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+.hs-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.4s ease}
+.hs-img[data-on="1"]{opacity:1}
+.hs-img[data-run="1"]{animation:hsmove 11s linear both}
+@keyframes hsmove{from{transform:scale(var(--a,1.02)) translate(var(--x0,0),var(--y0,0))}to{transform:scale(var(--b,1.14)) translate(var(--x1,0),var(--y1,0))}}
+.hs-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;width:100%;max-width:640px;box-sizing:border-box;background:rgba(9,22,17,.82);border-radius:16px;padding:4px 18px}
+.hs-tabs button{font:inherit;font-size:15px;font-weight:700;color:#F6F0E3;background:none;border:0;padding:12px 0 8px;min-height:48px;cursor:pointer;text-align:left}
+.hs-tabs i{display:block;height:3px;border-radius:3px;background:rgba(246,240,227,.38);overflow:hidden;margin-bottom:8px}
+.hs-tabs i:after{content:"";display:block;height:100%;background:#E7BE78;transform:scaleX(0);transform-origin:0 50%}
+.hs-tabs [data-on="1"]{color:#F3CF8E}
+.hs-tabs [data-on="1"] i:after{transform:scaleX(1)}
+.hs-tabs [data-run="1"] i:after{animation:hsbar 6.5s linear both}
+@keyframes hsbar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.tn{position:fixed;left:0;right:0;top:0;z-index:60;background:#0F2119;color:#F6F0E3;box-shadow:0 10px 30px rgba(5,14,10,.35);transform:translateY(-110%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility .35s}
+.tn[data-on="1"]{transform:none;visibility:visible}
+.tn>div{max-width:1296px;margin:0 auto;padding:0 clamp(16px,5vw,72px);min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.tn-name{color:#F6F0E3;text-decoration:none;font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:23px;line-height:1.1;white-space:nowrap}
+.tn nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.tn nav::-webkit-scrollbar{display:none}
+.tn nav a{color:#DCE3DB;text-decoration:none;font-size:16px;font-weight:600;white-space:nowrap;padding:11px 15px;border-radius:999px;transition:background .25s,color .25s}
+.tn nav a[aria-current="true"]{background:#24422F;color:#F3CF8E}
+.tn-go{background:#E7BE78;color:#1A1408!important;text-decoration:none;font-weight:800;font-size:16px;white-space:nowrap;border-radius:999px;padding:11px 22px}
+.tn-line{position:absolute;left:0;right:0;bottom:0;height:2px;background:#E7BE78;transform:scaleX(0);transform-origin:0 50%}
+@media (max-width:1100px){.tn-name{display:none}}
+@media (max-width:859px){.tn-go{display:none}.tn>div{min-height:56px;padding:0 10px}html{scroll-padding-top:60px}.tn nav a{font-size:15px;padding:10px 13px}.hs-tabs{gap:10px;padding:2px 14px}[data-slide="0"]{object-position:50% 60%!important;--a:1.2;--b:1.24;--y0:8%;--y1:7.5%}.hs-tabs button{font-size:14px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hs-img,.hs-tabs i:after{animation:none!important}.tn{transition:none}}
+</style>
+<div class="tn" data-nav><div><a class="tn-name" href="#top">Prestige Bougainvillea Gardens</a><nav aria-label="Sections"><a href="#homes">Homes</a><a href="#plans">Floor plans</a><a href="#sports">Sports</a><a href="#location">Location</a><a href="#questions">Questions</a></nav><a class="tn-go" href="#visit">Book a site visit</a></div><span class="tn-line" aria-hidden="true"></span></div>
+
+<section id="top" style="position: relative; overflow: hidden; min-height: {{ heroH }}; display: flex; flex-direction: column; background: #22384F">
+<picture><source media="(max-width: 859px)" srcset="heroP.webp"><img data-slide="0" data-on="1" class="hs-img" src="hero2.webp" alt="Concept view of lit towers around a garden at sunset" style="object-position: 50% 52%"></picture><img data-slide="1" data-on="0" class="hs-img" src="tennis.webp" alt="" style="object-position: 60% 60%; --a:1.16;--b:1.04;--x0:-2%;--x1:1%;filter:brightness(.8)"><img data-slide="2" data-on="0" class="hs-img" src="pool.webp" alt="" style="object-position: 42% 60%; --a:1.42;--b:1.3;--y0:-14%;--y1:-11%;filter:brightness(.82)"><img data-slide="3" data-on="0" class="hs-img" src="room.webp" alt="" style="object-position: 38% 50%; --a:1.14;--b:1.03;--x0:2%;--x1:-1%;filter:brightness(.74)">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7,18,26,0.8) 0%, rgba(7,18,26,0.46) 34%, rgba(7,18,26,0.04) 58%, rgba(10,23,18,0.55) 82%, #0A1712 100%)"></div>
 <div style="position: relative; background: #E7BE78; color: #1A1408; padding: 8px clamp(20px, 5vw, 72px); font-size: 14px; font-weight: 700; text-align: center">Review version. Some details are still being finalised.</div>
 <header style="position: relative; padding: 22px clamp(20px, 5vw, 72px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px">
 <div style="display: flex; flex-direction: column"><div style="font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 28px; line-height: 1.1">Prestige Bougainvillea Gardens</div><div style="font-size: 14px; color: #E9E4D8">Presented by Chauhan Estate, channel partner</div></div>
@@ -44,6 +72,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 <p style="margin: 0; font-size: clamp(17px, 1.5vw, 21px); font-weight: 600; max-width: 38em; text-wrap: balance">2, 3 and 4 BHK homes in Sector 150, Noida. From ₹2.5 Cr*</p>
 </div>
 <div style="position: relative; margin-top: auto; padding: 40px clamp(16px, 5vw, 72px) 34px; display: flex; flex-direction: column; align-items: center; gap: 14px">
+<div class="hs-tabs" role="group" aria-label="Scenes"><button type="button" data-tab data-on="1"><i></i>Towers</button><button type="button" data-tab data-on="0"><i></i>Tennis</button><button type="button" data-tab data-on="0"><i></i>Pool</button><button type="button" data-tab data-on="0"><i></i>Inside</button></div>
 <sc-if value="{{ heroForm }}" hint-placeholder-val="{{ true }}">
 <form onSubmit="{{ submit }}" data-form="Price list, top of page" style="width: 100%; max-width: 1080px; box-sizing: border-box; background: rgba(9,22,17,0.86); border: 1px solid rgba(231,190,120,0.55); border-radius: 18px; padding: clamp(16px, 1.8vw, 24px); display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; align-items: end">
 <div style="display: flex; flex-direction: column; gap: 6px"><label for="h-name" style="font-size: 15px; font-weight: 700">Your name</label><div style="position: relative"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4C5B52" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex: none; position: absolute; left: 15px; top: 16px; pointer-events: none"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2 M8 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"></path></svg><input id="h-name" type="text" required autocomplete="name" style="font: inherit; box-sizing: border-box; width: 100%; height: 52px; padding: 0 14px 0 46px; border: 1px solid #8FA398; border-radius: 10px; background: #FFFFFF; color: #14241D"></div></div>
@@ -345,8 +374,35 @@ class Component extends DCLogic {
     if (!calm) { if (move) { clearTimeout(this.drawWait); this.drawWait = setTimeout(draw, 420); } else draw(); }
   }
   goNear(g, i) { this.setState({ ng: g, ni: i }, () => this.showMap(true)); }
-  componentDidMount() { this.startMotion(); this.loadMap(); this.fit(); window.addEventListener('resize', this.fit); document.addEventListener('pointerdown', this.away); }
-  componentWillUnmount() { if (this.mapSeer) this.mapSeer.disconnect(); if (this.map) this.map.remove(); clearTimeout(this.wait); this.seer.disconnect(); this.loops.forEach((a) => a.cancel()); this.calm.removeEventListener('change', this.onCalm); window.removeEventListener('resize', this.fit); document.removeEventListener('pointerdown', this.away); }
+  // Top of page: four scenes that change by themselves, and a menu that follows the scroll.
+  startHero() {
+    const pics = [...document.querySelectorAll('[data-slide]')], tabs = [...document.querySelectorAll('[data-tab]')], calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.show = (n, auto) => {
+      clearTimeout(this.next); this.scene = n;
+      pics.forEach((p) => { const on = +p.dataset.slide === n; if (on && p.dataset.on !== '1') { p.dataset.run = '0'; void p.offsetWidth; } p.dataset.on = on ? '1' : '0'; if (on) p.dataset.run = '1'; });
+      tabs.forEach((t, i) => { t.dataset.on = i === n ? '1' : '0'; t.dataset.run = '0'; if (i === n && auto) { void t.offsetWidth; t.dataset.run = '1'; } t.setAttribute('aria-pressed', String(i === n)); });
+      if (auto) this.next = setTimeout(() => document.hidden ? this.show(n, true) : this.show((n + 1) % tabs.length, true), 6500);
+    };
+    tabs.forEach((t, i) => { t.onclick = () => this.show(i, false); });
+    this.show(0, !calm);
+    const nav = document.querySelector('[data-nav]'), links = [...nav.querySelectorAll('nav a')], line = nav.querySelector('.tn-line');
+    let busy = false, last = '';
+    this.onRoll = () => {
+      if (busy) return; busy = true;
+      requestAnimationFrame(() => {
+        busy = false;
+        const y = window.scrollY, h = window.innerHeight, on = y > Math.min(h * 0.7, 560);
+        nav.dataset.on = on ? '1' : '0';
+        line.style.transform = 'scaleX(' + Math.min(1, y / Math.max(1, document.documentElement.scrollHeight - h)) + ')';
+        let now = ''; links.forEach((a) => { const s = document.querySelector(a.getAttribute('href')); if (s && s.getBoundingClientRect().top < h * 0.4) now = a.getAttribute('href'); });
+        const v = document.querySelector('#visit'); if (v && v.getBoundingClientRect().top < h * 0.4) now = '';
+        if (now !== last) { last = now; links.forEach((a) => { const me = a.getAttribute('href') === now; a.setAttribute('aria-current', String(me)); if (me) { const b = a.parentElement; b.scrollTo({ left: a.offsetLeft - b.offsetLeft - (b.clientWidth - a.offsetWidth) / 2, behavior: 'smooth' }); } }); }
+      });
+    };
+    window.addEventListener('scroll', this.onRoll, { passive: true }); this.onRoll();
+  }
+  componentDidMount() { this.startMotion(); this.startHero(); this.loadMap(); this.fit(); window.addEventListener('resize', this.fit); document.addEventListener('pointerdown', this.away); }
+  componentWillUnmount() { clearTimeout(this.next); window.removeEventListener('scroll', this.onRoll); if (this.mapSeer) this.mapSeer.disconnect(); if (this.map) this.map.remove(); clearTimeout(this.wait); this.seer.disconnect(); this.loops.forEach((a) => a.cancel()); this.calm.removeEventListener('change', this.onCalm); window.removeEventListener('resize', this.fit); document.removeEventListener('pointerdown', this.away); }
   // Leads are emailed only from the real website, never from the design preview.
   isLive() { return /^https?:$/.test(location.protocol) && !/claude|anthropic|frame\./.test(location.hostname); }
   async sendLead(form, lists) {
