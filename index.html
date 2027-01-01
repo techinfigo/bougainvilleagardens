@@ -49,6 +49,18 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
 @media (max-width:859px){.tn-go{display:none}.tn>div{min-height:56px;padding:0 10px}html{scroll-padding-top:60px}.tn nav a{font-size:15px;padding:10px 13px}.hs-tabs{gap:10px;padding:2px 14px}[data-slide="0"]{object-position:50% 60%!important;--a:1.2;--b:1.24;--y0:8%;--y1:7.5%}.hs-tabs button{font-size:14px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hs-img,.hs-tabs i:after{animation:none!important}.tn{transition:none}}
 </style>
+<style>
+.mu{position:fixed;left:22px;bottom:22px;z-index:55;font:inherit;width:50px;height:50px;padding:0;justify-content:center;border-radius:999px;border:1.5px solid #E7BE78;background:#0A1712;color:#F6F0E3;box-shadow:0 12px 30px rgba(5,14,10,.4);cursor:pointer;display:flex;align-items:center}
+.mu svg{color:#E7BE78}.mu[aria-pressed="true"] svg,.mu[aria-pressed="false"] i{display:none!important}
+.mu i{display:flex;align-items:flex-end;gap:3px;height:18px}
+.mu i b{width:3px;height:100%;border-radius:2px;background:#E7BE78;transform:scaleY(.28);transform-origin:50% 100%}
+.mu[aria-pressed="true"] i b{animation:mubar .9s ease-in-out infinite alternate}
+.mu i b:nth-child(2){animation-delay:-.5s!important}.mu i b:nth-child(3){animation-delay:-.2s!important}.mu i b:nth-child(4){animation-delay:-.7s!important}
+@keyframes mubar{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+@media (max-width:859px){.mu{left:auto;right:14px;bottom:auto;top:78px;width:46px;height:46px}}
+@media (prefers-reduced-motion:reduce){.mu i b{animation:none!important}.mu[aria-pressed="true"] i b{transform:scaleY(.8)}}
+</style>
+<sc-if value="{{ musicReady }}" hint-placeholder-val="{{ false }}"><button type="button" class="mu" onClick="{{ musicTap }}" aria-pressed="{{ music }}" aria-label="Background music" title="{{ musicText }}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13 M3 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M15 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"></path></svg><i aria-hidden="true"><b></b><b></b><b></b><b></b></i></button></sc-if>
 <div class="tn" data-nav><div><a class="tn-name" href="#top">Prestige Bougainvillea Gardens</a><nav aria-label="Sections"><a href="#homes">Homes</a><a href="#plans">Floor plans</a><a href="#sports">Sports</a><a href="#location">Location</a><a href="#questions">Questions</a></nav><a class="tn-go" href="#visit">Book a site visit</a></div><span class="tn-line" aria-hidden="true"></span></div>
 
 <section id="top" style="position: relative; overflow: hidden; min-height: {{ heroH }}; display: flex; flex-direction: column; background: #22384F">
@@ -326,7 +338,7 @@ const ROUTES = {"Knowledge Park":[[28.43001,77.4858],[28.43407,77.48042],[28.443
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { still: false, ng: 0, ni: 0, pick: 4, pt: 4, pv: 0, zoom: false, sent: false, busy: false, failed: false, dd: '', faq: 0, home: -1, budget: -1, when: -1, narrow: typeof window !== 'undefined' && window.innerWidth < 860 };
+    this.state = { music: false, still: false, ng: 0, ni: 0, pick: 4, pt: 4, pv: 0, zoom: false, sent: false, busy: false, failed: false, dd: '', faq: 0, home: -1, budget: -1, when: -1, narrow: typeof window !== 'undefined' && window.innerWidth < 860 };
     this.away = (e) => { if (this.state.dd && !(e.target.closest && e.target.closest('[data-dd]'))) this.setState({ dd: '' }); };
     this.fit = () => { const was = this.state.narrow, now = window.innerWidth < 860; this.setState({ narrow: now }, () => { if (this.map && was !== now) { this.map.invalidateSize(); this.showMap(false); } }); };
   }
@@ -409,6 +421,17 @@ class Component extends DCLogic {
     if (!calm) { if (move) { clearTimeout(this.drawWait); this.drawWait = setTimeout(draw, 420); } else draw(); }
   }
   goNear(g, i) { this.setState({ ng: g, ni: i }, () => this.showMap(true)); }
+  // Music starts only when the visitor taps the button; it stops when they leave the tab.
+  tapMusic() {
+    if (!this.song) {
+      this.song = new Audio('/music.mp3'); this.song.loop = true; this.song.volume = 0.5;
+      this.song.addEventListener('play', () => this.setState({ music: true }));
+      this.song.addEventListener('pause', () => this.setState({ music: false }));
+      this.onHide = () => { if (document.hidden) { this.back = !this.song.paused; this.song.pause(); } else if (this.back) { this.back = false; this.song.play().catch(() => {}); } };
+      document.addEventListener('visibilitychange', this.onHide);
+    }
+    if (this.song.paused) this.song.play().catch(() => this.setState({ music: false })); else this.song.pause();
+  }
   // Top of page: four scenes that change by themselves, and a menu that follows the scroll.
   startHero() {
     const pics = [...document.querySelectorAll('[data-slide]')], tabs = [...document.querySelectorAll('[data-tab]')], calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -437,7 +460,7 @@ class Component extends DCLogic {
     window.addEventListener('scroll', this.onRoll, { passive: true }); this.onRoll();
   }
   componentDidMount() { this.startMotion(); this.startHero(); this.loadMap(); this.fit(); window.addEventListener('resize', this.fit); document.addEventListener('pointerdown', this.away); }
-  componentWillUnmount() { clearTimeout(this.next); window.removeEventListener('scroll', this.onRoll); if (this.mapSeer) this.mapSeer.disconnect(); if (this.map) this.map.remove(); clearTimeout(this.wait); this.seer.disconnect(); this.loops.forEach((a) => a.cancel()); this.calm.removeEventListener('change', this.onCalm); window.removeEventListener('resize', this.fit); document.removeEventListener('pointerdown', this.away); }
+  componentWillUnmount() { if (this.song) { this.song.pause(); document.removeEventListener('visibilitychange', this.onHide); } clearTimeout(this.next); window.removeEventListener('scroll', this.onRoll); if (this.mapSeer) this.mapSeer.disconnect(); if (this.map) this.map.remove(); clearTimeout(this.wait); this.seer.disconnect(); this.loops.forEach((a) => a.cancel()); this.calm.removeEventListener('change', this.onCalm); window.removeEventListener('resize', this.fit); document.removeEventListener('pointerdown', this.away); }
   // Leads are emailed only from the real website, never from the design preview.
   isLive() { return /^https?:$/.test(location.protocol) && !/claude|anthropic|frame\./.test(location.hostname); }
   async sendLead(form, lists) {
@@ -529,6 +552,7 @@ class Component extends DCLogic {
       places: places.map((g, i) => ({ ...g, on: i === ng, pick: () => go(i, 0), bg: i === ng ? '#E7BE78' : 'transparent', ink: i === ng ? '#1A1408' : '#F6F0E3', line: i === ng ? '#E7BE78' : '#6F8377' })),
       near: places[ng].rows[ni],
       nearRows: places[ng].rows.map((x, i) => { const on = i === ni; return { ...x, on, pick: () => go(ng, i), ink: on ? '#E7BE78' : '#F6F0E3', w: on ? 800 : 600 }; }),
+      musicReady: this.isLive(), music: this.state.music, musicText: this.state.music ? 'Stop music' : 'Play music', musicTap: () => this.tapMusic(),
       mapOff: !this.isLive(), mapPos: n ? 'relative' : 'absolute', mapH: n ? '440px' : '100%', nearPad: n ? '0 12px 24px' : '36px 72px 36px', nearW: n ? '100%' : '430px', nearIn: n ? '24px 8px 8px' : '28px', nearShadow: n ? 'none' : '0 24px 60px rgba(10,23,18,0.38)', nearMin: n ? '0' : '228px',
       heroH: n ? '780px' : 'clamp(720px, 60vw, 980px)',
       panelPad: n ? '14px' : '28px',
