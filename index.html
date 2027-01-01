@@ -421,8 +421,22 @@ class Component extends DCLogic {
     if (!calm) { if (move) { clearTimeout(this.drawWait); this.drawWait = setTimeout(draw, 420); } else draw(); }
   }
   goNear(g, i) { this.setState({ ng: g, ni: i }, () => this.showMap(true)); }
-  // Music starts only when the visitor taps the button; it stops when they leave the tab.
-  tapMusic() {
+  // Music tries to start on its own. If the browser blocks it, it starts on the visitor's first tap or key press.
+  // Once the visitor stops it, it stays off on their next visit too.
+  autoMusic() {
+    if (!this.isLive()) return;
+    try { if (localStorage.getItem('music') === 'off') return; } catch (e) {}
+    this.makeSong();
+    const evs = ['pointerup', 'touchend', 'click', 'keydown'];
+    this.offAuto = () => evs.forEach((e) => document.removeEventListener(e, go, true));
+    const go = (e) => {
+      if (e && e.target && e.target.closest && e.target.closest('.mu')) { this.offAuto(); return; }
+      this.song.play().then(() => this.offAuto()).catch(() => {});
+    };
+    evs.forEach((e) => document.addEventListener(e, go, true));
+    go();
+  }
+  makeSong() {
     if (!this.song) {
       this.song = new Audio('/music.mp3'); this.song.loop = true; this.song.volume = 0.5;
       this.song.addEventListener('play', () => this.setState({ music: true }));
@@ -430,7 +444,13 @@ class Component extends DCLogic {
       this.onHide = () => { if (document.hidden) { this.back = !this.song.paused; this.song.pause(); } else if (this.back) { this.back = false; this.song.play().catch(() => {}); } };
       document.addEventListener('visibilitychange', this.onHide);
     }
-    if (this.song.paused) this.song.play().catch(() => this.setState({ music: false })); else this.song.pause();
+  }
+  tapMusic() {
+    this.makeSong();
+    if (this.offAuto) this.offAuto();
+    const on = this.song.paused;
+    try { localStorage.setItem('music', on ? 'on' : 'off'); } catch (e) {}
+    if (on) this.song.play().catch(() => this.setState({ music: false })); else this.song.pause();
   }
   // Top of page: four scenes that change by themselves, and a menu that follows the scroll.
   startHero() {
@@ -459,8 +479,9 @@ class Component extends DCLogic {
     };
     window.addEventListener('scroll', this.onRoll, { passive: true }); this.onRoll();
   }
-  componentDidMount() { this.startMotion(); this.startHero(); this.loadMap(); this.fit(); window.addEventListener('resize', this.fit); document.addEventListener('pointerdown', this.away); }
-  componentWillUnmount() { if (this.song) { this.song.pause(); document.removeEventListener('visibilitychange', this.onHide); } clearTimeout(this.next); window.removeEventListener('scroll', this.onRoll); if (this.mapSeer) this.mapSeer.disconnect(); if (this.map) this.map.remove(); clearTimeout(this.wait); this.seer.disconnect(); this.loops.forEach((a) => a.cancel()); this.calm.removeEventListener('change', this.onCalm); window.removeEventListener('resize', this.fit); document.removeEventListener('pointerdown', this.away); }
+  componentDidMount() {
+    this.autoMusic(); this.startMotion(); this.startHero(); this.loadMap(); this.fit(); window.addEventListener('resize', this.fit); document.addEventListener('pointerdown', this.away); }
+  componentWillUnmount() { if (this.offAuto) this.offAuto(); if (this.song) { this.song.pause(); document.removeEventListener('visibilitychange', this.onHide); } clearTimeout(this.next); window.removeEventListener('scroll', this.onRoll); if (this.mapSeer) this.mapSeer.disconnect(); if (this.map) this.map.remove(); clearTimeout(this.wait); this.seer.disconnect(); this.loops.forEach((a) => a.cancel()); this.calm.removeEventListener('change', this.onCalm); window.removeEventListener('resize', this.fit); document.removeEventListener('pointerdown', this.away); }
   // Leads are emailed only from the real website, never from the design preview.
   isLive() { return /^https?:$/.test(location.protocol) && !/claude|anthropic|frame\./.test(location.hostname); }
   async sendLead(form, lists) {
